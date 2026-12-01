@@ -1,0 +1,16 @@
+# Short warm-up: 3 steps.
+name: Quick warm-up
+steps:
+  - name: Jabs
+    say: Throw 30 jabs
+    reps: 30
+    left: 1
+  - name: Crosses
+    say: Throw 30 crosses
+    reps: 30
+    right: 1
+  - name: 1-2
+    say: 20 × jab, cross
+    reps: 20
+    left: 1
+    right: 1

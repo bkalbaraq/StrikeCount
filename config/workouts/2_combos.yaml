@@ -1,0 +1,33 @@
+# Combinations: more realistic boxing, a bit of cardio.
+name: Combos
+steps:
+  - name: 1-2
+    say: 15 × jab, cross
+    reps: 15
+    left: 1
+    right: 1
+  - name: 1-2-3
+    say: 15 × jab, cross, left hook
+    reps: 15
+    left: 2
+    right: 1
+  - name: 1-1-2
+    say: 15 × jab, jab, cross
+    reps: 15
+    left: 2
+    right: 1
+  - name: 2-3-2
+    say: 15 × cross, left hook, cross
+    reps: 15
+    left: 1
+    right: 2
+  - name: 1-6-3-2
+    say: 10 × jab, right uppercut, left hook, cross
+    reps: 10
+    left: 2
+    right: 2
+  - name: 5-6
+    say: 15 × left uppercut, right uppercut
+    reps: 15
+    left: 1
+    right: 1

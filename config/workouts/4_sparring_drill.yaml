@@ -1,0 +1,62 @@
+# Two people. One throws, the other ONLY defends (guard, block, parry,
+# slip, but no punches back), so the true count is known for both fighters.
+# Throw at the partner's gloves or guard, at normal sparring speed.
+# A = the fighter on the LEFT of the picture when you start.
+name: Sparring drill (2 people)
+mode: sparring
+steps:
+  - name: Moving, no punches
+    say: Both move around in guard for about 20 seconds. No punches, no feints
+    reps: 0
+  - name: Jabs
+    fighter: A
+    say: A throws 10 jabs, B only defends
+    reps: 10
+    left: 1
+  - name: Jabs
+    fighter: B
+    say: B throws 10 jabs, A only defends
+    reps: 10
+    left: 1
+  - name: Crosses
+    fighter: A
+    say: A throws 10 crosses, B only defends
+    reps: 10
+    right: 1
+  - name: Crosses
+    fighter: B
+    say: B throws 10 crosses, A only defends
+    reps: 10
+    right: 1
+  - name: One-twos
+    fighter: A
+    say: A throws 10 one-twos (jab, cross), B only defends
+    reps: 10
+    left: 1
+    right: 1
+  - name: One-twos
+    fighter: B
+    say: B throws 10 one-twos (jab, cross), A only defends
+    reps: 10
+    left: 1
+    right: 1
+  - name: Body jabs
+    fighter: A
+    say: A throws 10 jabs to the body, B only defends
+    reps: 10
+    left: 1
+  - name: Body jabs
+    fighter: B
+    say: B throws 10 jabs to the body, A only defends
+    reps: 10
+    left: 1
+  - name: Left hooks
+    fighter: A
+    say: A throws 10 left hooks to the guard, B only defends
+    reps: 10
+    left: 1
+  - name: Left hooks
+    fighter: B
+    say: B throws 10 left hooks to the guard, A only defends
+    reps: 10
+    left: 1

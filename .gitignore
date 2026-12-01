@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Downloaded / exported models (re-create with scripts/download_models.py)
+models/*.onnx
+models/*.onnx.data
+models/*.pt
+models/*.pth
+
+# Recordings, labels, checkpoints, benchmark output: personal data, often large
+data/
+
+# Personal config overrides
+config/local.yaml
+
+# Demo videos rendered from the app
+*.mp4
+*.avi
+*.gif
+!docs/**/*.gif
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Downloaded tools (Google adb for the phone over USB, fetched by setup.bat)
+tools/
+
+# Throwaway analysis scripts and their output
+scratch/

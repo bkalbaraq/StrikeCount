@@ -1,0 +1,290 @@
+# StrikeCount default configuration.
+#
+# Don't edit this file for personal tweaks. Instead create `config/local.yaml`
+# (git-ignored) and put only the keys you want to change in it; it is merged
+# on top of this file. Example local.yaml:
+#
+#   camera:
+#     index: 1
+#   runtime:
+#     provider: cpu
+
+camera:
+  # Camera index as Windows numbers it (0 = first camera). DroidCam usually
+  # appears after your built-in/USB webcams. Use the picker in the app or
+  # `python -m strikecount --list-cameras` to find it.
+  index: 0
+  # Optional: a stream URL or a video file path instead of an index
+  # (a video file is played back in real time, which is handy for testing).
+  source: null
+  # Capture backend. "auto" = DirectShow first on Windows (best for DroidCam),
+  # then Media Foundation. Other values: dshow, msmf, any.
+  backend: auto
+  # We ask the camera for 720p at 30 FPS. The pose model only sees small crops
+  # (256x192), so 1080p would only add USB bandwidth, decoding time and delay.
+  width: 1280
+  height: 720
+  fps: 30
+  # MJPG keeps USB bandwidth low. Leave empty to let the driver decide.
+  fourcc: MJPG
+  # Show the picture mirrored, like a mirror on the gym wall. Display only:
+  # the pose model always sees the real (unflipped) frame, so "left hand"
+  # always means your actual left hand.
+  mirror: false
+
+runtime:
+  # Where the neural networks run:
+  #   auto     = DirectML GPU if available, otherwise CPU
+  #   directml = insist on DirectML (still falls back to CPU if it fails)
+  #   cpu      = always CPU
+  provider: auto
+  # DirectML adapter index (0 = first GPU). Only matters with several GPUs.
+  device_id: 0
+  # CPU threads for ONNX Runtime when running on CPU. 0 = let ORT decide.
+  cpu_threads: 0
+
+pose:
+  # Which pose model and person detector to use. "auto" picks by device,
+  # based on the benchmark on the RX 6700 desktop:
+  #   GPU (DirectML): rtmpose-l + yolox-m     ~5 ms per frame
+  #   CPU fallback:   rtmpose-m + yolox-tiny ~16 ms per frame
+  # Or name a model from src/strikecount/pose/models.py (e.g. rtmpose-m).
+  # Download them first with:  python scripts/download_models.py
+  model: auto
+  detector: auto
+  # Single-person modes: run the person detector at most every N frames.
+  # In between, the crop follows your own keypoints from the previous frame
+  # (much cheaper, and steadier). The detector also runs immediately whenever
+  # tracking is lost.
+  detect_every: 15
+  # Minimum detector confidence for a person box.
+  det_score_threshold: 0.5
+  # Keypoints below this confidence are treated as "not visible".
+  keypoint_threshold: 0.3
+  # If the average confidence of the tracked person drops below this,
+  # tracking counts as lost and the detector runs again.
+  track_lost_threshold: 0.35
+  # Extra room added around the previous frame's keypoints when cropping,
+  # as a fraction of your body height in the picture. A jab extends the arm
+  # fast, so the crop gets extra room sideways. Bigger margins = safer for
+  # fast punches but fewer pixels on you (less precise wrists).
+  track_margin: 0.10
+  track_margin_horizontal: 0.15
+
+strikes:
+  # Rule-based punch counting. Each arm is watched separately, one MOVEMENT at
+  # a time: a movement starts when the fist speeds up and ends when it stops or
+  # turns around. Then it is judged: punch, or not.
+  # Units: distances in TORSO LENGTHS (mid-shoulder to mid-hip, about 50 cm on
+  # most adults), speeds in torso lengths per second, times in seconds. Because
+  # everything is measured against your own torso, the same numbers work at 2 m
+  # and at 4 m from the camera.
+  #
+  # Press D in the app to see the live plots and why each movement did or
+  # didn't count. Try changes on a recorded session first:
+  #   python scripts/replay.py --set min_travel=0.3
+
+  # A movement STARTS when the wrist moves faster than this.
+  start_speed: 1.5
+  # Movements shorter than this are ignored completely (not even shown).
+  min_event_travel: 0.15
+
+  # To COUNT, a movement must pass every check below.
+  # It must cover at least this distance ("too short").
+  min_travel: 0.35
+  # It must end at least this far from your guard ("stayed near the guard"),
+  # except a rising, uppercut-like movement, which may end near the chin.
+  min_reach: 0.40
+  # The wrist must reach this speed ("too slow")...
+  min_peak_speed: 2.0
+  # ...and finish within this time (slower = "a reach, not a punch").
+  max_extend_time: 0.6
+  # Direction, from +1 (straight down) to -1 (straight up). Moving more
+  # downward than this is a guard drop or a wind-up (hook load, uppercut dip),
+  # never a punch. Measured: real punches -0.9 to +0.2, guard drops +0.85 to +1.
+  max_downward: 0.5
+  # Fist height at the peak, below the shoulder in torso lengths (+1 = hips).
+  # A movement whose fist ends down by the hips is lifting a dropped arm, never
+  # a punch. Measured across all 4 scored sessions: real punches <= +0.38;
+  # hip-level false counts in sparring and shadowboxing ended at +0.73 to +0.91.
+  # Not fully confirmed yet: it only helped the hip-height sessions. In the
+  # held-out workout it rejected none of 31 body shots (camera between hip and
+  # chest height); body shots from other camera heights are still untested.
+  max_peak_y: 0.70
+  # Maximum shoulder-to-wrist distance at the peak (torso lengths). A human arm
+  # is about 1.0 torso length; larger values come from corrupted skeletons when
+  # someone walks right up to the camera (sparring drill 2026-11-30: 1.51).
+  # 1.5, not tighter: from a hip-height camera arms already look ~20% longer, and
+  # 1.3 and 1.5 scored the same on every recorded session.
+  max_arm_length: 1.5
+  # Share of the movement that heads backward, away from where you face
+  # (+1 = straight back). More than this is a wind-up, e.g. loading a hook.
+  # "Forward" is learned from your own straight punches, after this many.
+  max_backward: 0.4
+  facing_min_punches: 3
+  # Share of the movement that heads back toward your guard (+1 = straight
+  # back). More than this is pulling a punch back (or lifting a dropped arm
+  # back to guard). Measured across all 4 scored sessions: every real uppercut
+  # had toward_guard <= 0.42; arm lifts back to guard had 0.50 to 0.94.
+  max_return: 0.5
+  # Whether rising (uppercut-like) movements also obey max_return. True keeps
+  # dropped-arm lifts from counting; set false to switch this check off.
+  return_checks_upward: true
+  # Rising movements (at least this steeply upward) are exempt from the
+  # backward and min_reach checks, because a lead uppercut drifts back a little
+  # while rising and finishes closer to the chin.
+  uppercut_upward: 0.4
+  # A rising movement that starts this low (fist this far below the shoulder,
+  # i.e. hands down by the hips) and ends this close to the guard is raising
+  # the guard, not an uppercut. (Workout 2026-11-11: raises started 0.66-1.0
+  # below the shoulder and ended 0.15-0.40 from the guard.)
+  raise_start_y: 0.8
+  raise_max_reach: 0.45
+  # Any rising movement must still end at least this far from the guard
+  # ("back up to the guard"). Workout 2026-11-30, camera at hip height: during
+  # crosses the lead hand sagged, then snapped back up to the chin, ending
+  # 0.13-0.42 from the guard; real lead uppercuts ended 0.39-0.83 away.
+  uppercut_min_reach: 0.3
+  # A rising movement ending near the guard (< raise_max_reach) with the elbow
+  # folded tighter than this angle is a sagging hand snapping back to the chin,
+  # not an uppercut. Measured (workout 2026-11-30 & sparring drill 2026-11-30):
+  # guard snaps folded to 20-33 deg.
+  # A camera-height trade-off: it fixes 5 errors in the hip-height sessions but
+  # loses one real (tightly folded) left uppercut in each chest-height session.
+  # Worth re-checking as more sessions are recorded.
+  folded_upward_elbow_deg: 34.0
+  # A rising movement with a bent elbow (see min_open_elbow_deg) must cover at
+  # least this distance ("short bent-arm move (feint?)"). From a low camera,
+  # feints look like short rising pushes (travel 0.36-0.49); real uppercuts
+  # mostly travel 0.6-1.0. Both values chosen with scripts/tune.py on all
+  # scored sessions: total error 49 -> 35, no session worse.
+  bent_min_travel: 0.5
+  # EITHER the elbow is open at least this much at the end (straight punches;
+  # measured: jabs and crosses 130-180 deg)...
+  min_open_elbow_deg: 100.0
+  # ...OR the wrist reached this speed (hooks and uppercuts keep the elbow bent
+  # but are fast; guard raises are bent AND slower).
+  bent_arm_min_speed: 4.0
+
+  # The movement ends once the wrist comes back by this much...
+  reversal_drop: 0.06
+  # ...or changes direction by more than this (a dip, then the uppercut)...
+  max_turn_deg: 100.0
+  # ...or has stopped for this long.
+  peak_hold: 0.12
+  # Below this wrist speed the arm counts as "still".
+  settle_speed: 0.6
+  # The remembered guard position only follows your fist while it is still
+  # with the elbow folded at most this much (hands hanging down don't count).
+  guard_max_elbow_deg: 120.0
+  # How quickly the remembered guard position follows you.
+  anchor_time: 0.4
+  # Minimum time between two counted punches of the SAME hand.
+  cooldown: 0.15
+  # Both hands "punching" at the very same moment (peaks closer than this) is
+  # raising both arms or a stretch, not boxing: neither counts. To check this,
+  # every decision waits both_hands_hold seconds before it appears.
+  both_hands_window: 0.1
+  both_hands_hold: 0.15
+  # A wrist that disappears for up to this long (motion blur) is bridged.
+  max_gap: 0.2
+  # A punch whose elbow ends at least this open is labelled "straight",
+  # otherwise "bent arm" (hooks, uppercuts). Only a label for now.
+  straight_elbow_deg: 145.0
+  # One Euro filter on the wrist (removes keypoint jitter without slowing
+  # punches down). Lower min_cutoff = smoother when still; higher beta = less
+  # lag during fast movement.
+  filter_min_cutoff: 2.0
+  filter_beta: 1.5
+
+bag:
+  # Heavy-bag mode (key 2): builds on the strike rules with three bag-specific
+  # features — longer occlusion bridging, elbow backup when the wrist hides
+  # behind the bag, and sudden-stop impact evidence.
+  #
+  # Bridge longer wrist gaps when the fist disappears behind the heavy bag (s).
+  max_gap: 0.35
+  # When the wrist is hidden behind the bag while the elbow stays visible,
+  # estimate wrist motion from elbow + last forearm vector (up to max_gap),
+  # and fall back to elbow-thrust detection if the wrist stays hidden all punch.
+  use_elbow_backup: true
+  elbow_start_speed: 1.5
+  elbow_min_travel: 0.35
+  elbow_min_reach: 0.35
+  elbow_min_speed: 2.8
+  # Sudden stop on impact: a fast punch stopped short by the bag decelerates
+  # sharply right at the peak, allowing shorter travel/reach than shadowboxing
+  # while still rejecting soft feints (synthetic benchmark: feint speed ~2.4/s;
+  # bag-stopped punches speed 3.5-4.6/s, decel 46-88/s^2).
+  use_impact_stop: true
+  impact_min_speed: 3.3
+  impact_min_decel: 40.0
+  impact_stop_ratio: 0.45
+  impact_min_travel: 0.22
+  impact_min_reach: 0.26
+  # Rising bent-arm minimum travel on a sharp bag impact (kept at 0.5 so rising
+  # feints stay rejected; lower in config/local.yaml for very short inside uppercuts).
+  bent_min_travel: 0.5
+
+sparring:
+  # Two fighters, each followed with their own crop (like shadowboxing) and
+  # named Fighter A and Fighter B. At the start, the fighter on the LEFT of
+  # the picture is A. In the app: S swaps the names, clicking a fighter makes
+  # them A. The fighters must wear clearly different colours: that is how
+  # their names are kept right after they cross or clinch.
+  #
+  # Run the person detector at least every N frames (more often than in
+  # shadowboxing: two people overlap, and a crop can slide onto the other one).
+  detect_every: 5
+  # While only one fighter is followed, look for the other every N frames
+  # (not every frame: the detector is the slowest model).
+  search_every: 3
+  # Ignore detected people shorter than this fraction of the tallest one
+  # (someone far away in the background).
+  min_person_height: 0.5
+  # At most this many detections are looked at per frame.
+  max_people: 4
+  # Two skeletons closer than this (mean joint distance, in torso lengths)
+  # are the same person found twice: the worse one is dropped.
+  same_skeleton: 0.25
+  # Colours are only learned and compared while the two fighters' skeleton
+  # boxes overlap less than this (in a clinch, each torso hides the other).
+  separated_iou: 0.1
+  # A fighter's colours count as known after this many good frames...
+  colour_min_samples: 15
+  # ...and keep adapting slowly to the light (share of each new frame).
+  colour_learn_rate: 0.05
+  # Names are swapped when the colours fit the other way round better by at
+  # least this much (Bhattacharyya distance, 0..1)...
+  colour_margin: 0.12
+  # ...or when a fighter looks this different from their own colours while
+  # the other name is still free (someone new stepped in).
+  new_person_distance: 0.5
+  # ...for this many frames in a row (one odd frame never renames anyone).
+  confirm_frames: 3
+  # If one fighter leaves the frame for longer than this (seconds), clear both
+  # fighters' locked facing direction so a fighter who crosses to the other side
+  # isn't rejected as "moving backward" while alone in view. (Sparring drill
+  # 2026-11-30 Block 4: 5 real jabs by B were rejected while A was off-screen.)
+  facing_timeout: 1.0
+
+recording:
+  # Save every frame's skeleton (not the video) to data/logs/keypoints_*.npz,
+  # so a session can be replayed with different thresholds:
+  #   python scripts/replay.py
+  keypoints: true
+  # Press F9 in the app to record raw video alongside the skeleton recording
+  # (data/logs/video_<stamp>.avi + video_<stamp>.npz timestamps).
+  # MJPG in AVI makes every frame a keyframe so stepping/seeking is frame-exact.
+  video_codec: MJPG
+  # Small bounded queue for the background video writer thread. If disk I/O
+  # falls behind, video frames are dropped instead of slowing live pose tracking.
+  video_queue_size: 4
+
+ui:
+  show_skeleton: true
+  show_boxes: false
+  # Show the performance readout (inference ms, FPS, GPU/CPU) on the video.
+  show_perf: true
+  # Live plots of the punch signals with the thresholds (toggle with D).
+  show_debug: false

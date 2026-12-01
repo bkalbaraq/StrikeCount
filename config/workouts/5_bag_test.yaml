@@ -1,0 +1,38 @@
+# Heavy-bag punch test: switches the app into Bag mode automatically.
+# Stand at normal bag range, camera ~45 deg to your right (front-right),
+# 2.5-3.5 m away, whole body + bag in frame.
+name: Heavy bag test
+mode: bag
+steps:
+  - name: Guard & movement
+    say: "No punches: move around the bag in guard, raise/lower guard (20 s)"
+    reps: 0
+  - name: Bag jabs
+    say: Throw 20 jabs onto the bag
+    reps: 20
+    left: 1
+  - name: Bag crosses
+    say: Throw 20 crosses onto the bag
+    reps: 20
+    right: 1
+  - name: Bag one-twos
+    say: Throw 10 one-twos (jab, cross) onto the bag
+    reps: 10
+    left: 1
+    right: 1
+  - name: Bag left hooks
+    say: Throw 15 left hooks into the side of the bag
+    reps: 15
+    left: 1
+  - name: Bag right hooks
+    say: Throw 15 right hooks into the side of the bag
+    reps: 15
+    right: 1
+  - name: Bag uppercuts
+    say: Throw 10 left + right uppercut pairs into the bag
+    reps: 10
+    left: 1
+    right: 1
+  - name: Bag feints
+    say: "10 feints near the bag: fake the jab without hitting it"
+    reps: 0

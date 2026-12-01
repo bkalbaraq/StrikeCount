@@ -1,0 +1,19 @@
+# StrikeCount: live app requirements.
+# Tested with Python 3.12 (64-bit) on Windows 10/11.
+#
+# IMPORTANT: install onnxruntime-directml ONLY. Do not also install the plain
+# "onnxruntime" package: both provide the same Python module and the last one
+# installed wins (usually the CPU-only one). The markers below pick the right
+# one automatically.
+
+numpy==2.4.4
+opencv-python-headless==4.14.0.94   # camera capture + image ops (no GUI parts needed: Qt draws the UI)
+PySide6==6.11.2                     # the app window
+pyqtgraph==0.14.0                   # live debug plots
+PyYAML==6.0.3                       # config files
+scipy==1.17.1                       # Hungarian matching for sparring tracking
+onnx==1.22.0                        # reading model input shapes (needed to configure DirectML)
+
+onnxruntime-directml==1.24.4 ; sys_platform == "win32"   # GPU via DirectML, CPU fallback built in
+onnxruntime==1.24.4 ; sys_platform != "win32"            # CPU only (Linux/macOS, e.g. CI)
+pygrabber==0.2 ; sys_platform == "win32"                 # camera names in the camera picker

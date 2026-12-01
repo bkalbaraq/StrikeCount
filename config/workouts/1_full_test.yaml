@@ -1,0 +1,55 @@
+# The full punch test: every punch type once. Great data for tuning.
+# reps = how many to throw; left/right = punches per rep with each hand.
+name: Full punch test
+steps:
+  - name: Guard work
+    say: "No punches: bounce, raise and lower your guard (20 s)"
+    reps: 0
+  - name: Jabs
+    say: Throw 20 jabs
+    reps: 20
+    left: 1
+  - name: Crosses
+    say: Throw 20 crosses
+    reps: 20
+    right: 1
+  - name: One-twos
+    say: Throw 10 one-twos (jab, cross)
+    reps: 10
+    left: 1
+    right: 1
+  - name: Double jabs
+    say: Throw 10 double jabs
+    reps: 10
+    left: 2
+  - name: Left hooks
+    say: Throw 15 left hooks
+    reps: 15
+    left: 1
+  - name: Right hooks
+    say: Throw 15 right hooks
+    reps: 15
+    right: 1
+  - name: Left uppercuts
+    say: Throw 15 left uppercuts
+    reps: 15
+    left: 1
+  - name: Right uppercuts
+    say: Throw 15 right uppercuts
+    reps: 15
+    right: 1
+  - name: Body jabs
+    say: Throw 10 jabs to the body
+    reps: 10
+    left: 1
+  - name: Body crosses
+    say: Throw 10 crosses to the body
+    reps: 10
+    right: 1
+  - name: Left body hooks
+    say: Throw 10 left hooks to the body
+    reps: 10
+    left: 1
+  - name: Feints
+    say: "10 feints: fake the jab, don't throw it"
+    reps: 0

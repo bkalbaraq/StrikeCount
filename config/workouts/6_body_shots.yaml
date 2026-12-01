@@ -1,0 +1,24 @@
+# Short solo workout focused on body shots, to check rules like max_peak_y
+# on real body punches without throwing a full 170-punch test.
+name: Body shots test
+mode: shadow
+steps:
+  - name: Guard work
+    say: "No punches: bounce, drop hands to hips and raise guard back up (20 s)"
+    reps: 0
+  - name: Body jabs
+    say: Throw 10 jabs to the body (bend knees, punch to solar plexus)
+    reps: 10
+    left: 1
+  - name: Body crosses
+    say: Throw 10 crosses to the body
+    reps: 10
+    right: 1
+  - name: Left body hooks
+    say: Throw 10 left hooks to the body
+    reps: 10
+    left: 1
+  - name: Right body hooks
+    say: Throw 10 right hooks to the body
+    reps: 10
+    right: 1
